@@ -225,7 +225,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 const projectData = [
     {
         title: "Case Control — IT Santa Isabel",
-        sub: "System in production · Santa Isabel City Hall",
+        sub: "Deployment of the system in a real-world environment · Santa Isabel City Hall",
         stack: ["Python", "Django", "SQL", "PDF Reports", "Login/Auth"],
         content: `
             <h3>Context</h3>
@@ -242,6 +242,71 @@ const projectData = [
         `
     },
     {
+        title: "Real-Time Libras Communication System",
+        sub: "AI & Computer Vision · Web Application",
+        stack: ["Python", "Flask", "OpenCV", "MediaPipe", "TensorFlow", "LSTM", "PostgreSQL", "gTTS", "REST API", "JavaScript"],
+        content: `
+            <h3>About the Project</h3>
+            <p>A web application that makes communication between deaf and hearing people easier by recognizing Brazilian Sign Language (Libras) signs in real time and converting them into text and audio.</p>
+            <h3>How it works</h3>
+            <ul>
+                <li>The camera captures the user's hand movements;</li>
+                <li><strong>OpenCV</strong> handles image capture and processing, and <strong>MediaPipe</strong> extracts 21 hand landmarks per hand;</li>
+                <li>A <strong>TensorFlow LSTM</strong> model classifies the sequence of movements into signs;</li>
+                <li>Recognized signs become text and are then spoken aloud using <strong>gTTS</strong>.</li>
+            </ul>
+            <h3>Main Features</h3>
+            <ul>
+                <li>Real-time sign capture and recognition through the camera;</li>
+                <li>Sign-to-text conversion and audio playback of the recognized text;</li>
+                <li>Accessible interface built with HTML, CSS, and JavaScript;</li>
+                <li>Admin area to follow usage statistics, stored in PostgreSQL.</li>
+            </ul>
+            <h3>Architecture & Development</h3>
+            <p>The frontend and backend are separated and communicate through a Flask REST API. The project followed an <strong>incremental methodology</strong>, building features gradually with tests and improvements along the way.</p>
+            <h3>Goal</h3>
+            <p>Promote digital and social inclusion of the deaf community, using AI, computer vision, and web development to reduce communication barriers.</p>
+        `
+    },
+    {
+        title: "School Library Control System",
+        sub: "Management & Logistics · School Environment",
+        stack: ["Python", "Flask", "MySQL", "Role-Based Access", "UX/UI"],
+        content: `
+            <h3>Objective</h3>
+            <p>Develop a system capable of organizing collections, registering loans, and verifying book availability to support school library management.</p>
+            <h3>Key Features</h3>
+            <ul>
+                <li><strong>Role-Based Access:</strong> Specific permissions for Students, Teachers, and Administrators.</li>
+                <li><strong>Loan Management:</strong> Complete control over check-outs, returns, and deadline renewals.</li>
+                <li><strong>Detailed Registration:</strong> Captures essential data including Name, CPF, Class, and Contact info.</li>
+                <li><strong>Responsibility Score:</strong> A unique evaluation system for students and teachers based on their return history.</li>
+            </ul>
+            <h3>Business Rules</h3>
+            <ul>
+                <li>Standard loan period of one week with administrative renewal options.</li>
+                <li>Full CRUD (Create, Read, Update, Delete) capabilities for administrative profiles.</li>
+                <li>System-wide availability alerts and organization reminders.</li>
+            </ul>
+        `
+    },
+    {
+        title: "Ecological Park Platform",
+        sub: "GovTech & Institutional Portal · FATEC & City Hall",
+        stack: ["PHP", "MySQL", "JavaScript", "Networking", "Agile"],
+        content: `
+            <h3>About the Project</h3>
+            <p>An academic initiative developed at FATEC in partnership with the City Hall of Itaquaquecetuba to modernize public services and park management.</p>
+            <h3>My Role & Contributions</h3>
+            <ul>
+                <li><strong>Network Management:</strong> Supported infrastructure organization and technical communication within a multidisciplinary team.</li>
+                <li><strong>Coordination:</strong> Acted in project management and team synchronization using Agile Methodologies.</li>
+                <li><strong>Admin System:</strong> Developed features for visitor scheduling, engagement tracking, and environmental education management.</li>
+                <li><strong>Modernization:</strong> Delivered a complete institutional website to improve public service accessibility and digital presence.</li>
+            </ul>
+        `
+    },
+    {
         title: "Senai Library",
         sub: "Web Application · Python + Django",
         stack: ["Python 3", "Django", "ORM", "SQLite", "HTML/CSS"],
@@ -254,22 +319,6 @@ const projectData = [
                 <li>Optimization of loan and return workflows;</li>
                 <li>Database integration via Django ORM;</li>
                 <li>Significant improvement in end-user experience.</li>
-            </ul>
-        `
-    },
-    {
-        title: "Sustainable School Recycling",
-        sub: "Gamification Platform · Front-End",
-        stack: ["HTML5", "CSS3", "JavaScript", "Responsive Design"],
-        content: `
-            <h3>Proposal</h3>
-            <p>A system that encourages recycling in the school environment by transforming delivered waste into educational credits — featuring a class ranking for collective engagement.</p>
-            <h3>Features</h3>
-            <ul>
-                <li>Recyclable material delivery registry for students and staff;</li>
-                <li>Point attribution (Ecocredits) exchangeable for books and school kits;</li>
-                <li>"Sustainable Classes" ranking to promote healthy competition;</li>
-                <li>Environmental impact reports per grade level.</li>
             </ul>
         `
     },
@@ -290,24 +339,18 @@ const projectData = [
         `
     },
     {
-        title: "School Library Control System",
-        sub: "Management & Logistics · School Environment",
-        stack: ["Python", "Django", "SQL Server", "Role-Based Access"],
+        title: "Sustainable School Recycling",
+        sub: "Gamification Platform · Front-End",
+        stack: ["HTML5", "CSS3", "JavaScript", "Responsive Design"],
         content: `
-            <h3>Objective</h3>
-            <p>Develop a system capable of organizing collections, registering loans, and verifying book availability to support school library management.</p>
-            <h3>Key Features</h3>
+            <h3>Proposal</h3>
+            <p>A system that encourages recycling in the school environment by transforming delivered waste into educational credits — featuring a class ranking for collective engagement.</p>
+            <h3>Features</h3>
             <ul>
-                <li><strong>Role-Based Access:</strong> Specific permissions for Students, Teachers, and Administrators.</li>
-                <li><strong>Loan Management:</strong> Complete control over check-outs, returns, and deadline renewals.</li>
-                <li><strong>Detailed Registration:</strong> Captures essential data including Name, CPF, Class, and Contact info.</li>
-                <li><strong>Responsibility Score:</strong> A unique evaluation system for students and teachers based on their return history.</li>
-            </ul>
-            <h3>Business Rules</h3>
-            <ul>
-                <li>Standard loan period of one week with administrative renewal options.</li>
-                <li>Full CRUD (Create, Read, Update, Delete) capabilities for administrative profiles.</li>
-                <li>System-wide availability alerts and organization reminders.</li>
+                <li>Recyclable material delivery registry for students and staff;</li>
+                <li>Point attribution (Ecocredits) exchangeable for books and school kits;</li>
+                <li>"Sustainable Classes" ranking to promote healthy competition;</li>
+                <li>Environmental impact reports per grade level.</li>
             </ul>
         `
     },
@@ -340,22 +383,6 @@ const projectData = [
                 <li>Identification of bottlenecks and critical control points;</li>
                 <li>Optimization proposal for greater transparency and agility;</li>
                 <li>Documentation focused on internal process standardization.</li>
-            </ul>
-        `
-    },
-    {
-        title: "Ecological Park Platform",
-        sub: "GovTech & Institutional Portal · FATEC & City Hall",
-        stack: ["PHP", "MySQL", "JavaScript", "Networking", "Agile"],
-        content: `
-            <h3>About the Project</h3>
-            <p>An academic initiative developed at FATEC in partnership with the City Hall of Itaquaquecetuba to modernize public services and park management.</p>
-            <h3>My Role & Contributions</h3>
-            <ul>
-                <li><strong>Network Management:</strong> Supported infrastructure organization and technical communication within a multidisciplinary team.</li>
-                <li><strong>Coordination:</strong> Acted in project management and team synchronization using Agile Methodologies.</li>
-                <li><strong>Admin System:</strong> Developed features for visitor scheduling, engagement tracking, and environmental education management.</li>
-                <li><strong>Modernization:</strong> Delivered a complete institutional website to improve public service accessibility and digital presence.</li>
             </ul>
         `
     },
