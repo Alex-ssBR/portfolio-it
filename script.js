@@ -3,6 +3,9 @@
  * Main script: Canvas, Cursor, Scroll, Modal, Counter
  */
 
+// Shared site state (language is set by the accessibility module below)
+const SITE = { lang: document.documentElement.lang === 'pt-BR' ? 'pt' : 'en' };
+
 // ===========================
 // 1. PARTICLE CANVAS
 // ===========================
@@ -12,6 +15,7 @@
     const ctx = canvas.getContext('2d');
 
     let W, H, particles = [];
+    const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
 
     function resize() {
         W = canvas.width = window.innerWidth;
@@ -26,7 +30,7 @@
             this.size = Math.random() * 1.5 + 0.3;
             this.speed = Math.random() * 0.3 + 0.1;
             this.opacity = Math.random() * 0.4 + 0.05;
-            this.color = Math.random() > 0.6 ? '#38bdf8' : '#a78bfa';
+            this.alt = Math.random() > 0.6;
             this.drift = (Math.random() - 0.5) * 0.2;
         }
         update() {
@@ -37,7 +41,7 @@
         draw() {
             ctx.save();
             ctx.globalAlpha = this.opacity;
-            ctx.fillStyle = this.color;
+            ctx.fillStyle = isLight() ? (this.alt ? '#0369a1' : '#6d28d9') : (this.alt ? '#38bdf8' : '#a78bfa');
             ctx.beginPath();
             ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
             ctx.fill();
@@ -52,10 +56,15 @@
     }
 
     function loop() {
+        // Dyslexia-friendly mode: no animated background
+        if (document.documentElement.getAttribute('data-dys') === '1') {
+            requestAnimationFrame(loop);
+            return;
+        }
         ctx.clearRect(0, 0, W, H);
 
         // Subtle background grid
-        ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+        ctx.strokeStyle = isLight() ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.025)';
         ctx.lineWidth = 0.5;
         const gridSize = 80;
         for (let x = 0; x < W; x += gridSize) {
@@ -399,9 +408,14 @@ const projectData = [
     const modalData = document.getElementById('modal-data');
     if (!modal) return;
 
+    let currentIndex = null;
+
     function openModal(index) {
-        const proj = projectData[index];
-        if (!proj) return;
+        const base = projectData[index];
+        if (!base) return;
+        const tr = (SITE.lang === 'pt' && window.I18N && I18N.projects && I18N.projects[base.title]) || {};
+        const proj = Object.assign({}, base, tr);
+        currentIndex = index;
 
         const stackHTML = proj.stack.map(t => `<span>${t}</span>`).join('');
         modalData.innerHTML = `
@@ -416,6 +430,7 @@ const projectData = [
     }
 
     function closeModal() {
+        currentIndex = null;
         modal.classList.remove('open');
         document.body.style.overflow = '';
     }
@@ -427,6 +442,11 @@ const projectData = [
             openModal(idx);
         });
     });
+
+    // Re-render the open modal when the language changes
+    window.refreshModal = () => {
+        if (currentIndex !== null && modal.classList.contains('open')) openModal(currentIndex);
+    };
 
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
     if (backdrop) backdrop.addEventListener('click', closeModal);
@@ -451,4 +471,131 @@ const projectData = [
             heroInner.style.opacity = 1 - scrolled * 0.001;
         }
     });
+})();
+
+// ===========================
+// 12. ACCESSIBILITY PANEL
+//     theme · text size · dyslexia mode · language (EN / PT)
+// ===========================
+(function initA11y() {
+    const STORE = 'portfolio-a11y';
+    const root = document.documentElement;
+    const I = window.I18N || {};
+    const dict = I.pt || {};
+    const titleEn = document.title;
+    const MAX_FS = 4;
+    const FS_LABELS = ['88%', '100%', '113%', '125%', '150%'];
+
+    // ---- state (persisted) ----
+    const state = { theme: 'dark', fs: 1, dys: false, lang: 'en' };
+    try { Object.assign(state, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) {}
+    state.theme = state.theme === 'light' ? 'light' : 'dark';
+    const n = parseInt(state.fs, 10);
+    state.fs = (n >= 0 && n <= MAX_FS) ? n : 1;
+    state.dys = state.dys === true;
+    state.lang = state.lang === 'pt' ? 'pt' : 'en';
+
+    function save() {
+        try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // ---- elements ----
+    const wrap = document.getElementById('a11y');
+    const toggle = document.getElementById('a11yToggle');
+    const panel = document.getElementById('a11yPanel');
+    if (!wrap || !toggle || !panel) return;
+    const themeBtns = panel.querySelectorAll('[data-theme-set]');
+    const langBtns = panel.querySelectorAll('[data-lang-set]');
+    const fsDown = document.getElementById('fsDown');
+    const fsUp = document.getElementById('fsUp');
+    const fsValue = document.getElementById('fsValue');
+    const dysBtn = document.getElementById('dysToggle');
+    const resetBtn = document.getElementById('a11yReset');
+
+    // ---- translation targets (collected once, while the page is still in English) ----
+    const norm = s => s.replace(/\s+/g, ' ').trim();
+    const SKIP = new Set(['SCRIPT', 'STYLE', 'SVG', 'CANVAS', 'NOSCRIPT', 'TITLE']);
+    const modalData = document.getElementById('modal-data');
+    const has = k => Object.prototype.hasOwnProperty.call(dict, k);
+    const targets = [];
+
+    (function collect(parent) {
+        for (const el of parent.children) {
+            if (SKIP.has(el.tagName.toUpperCase()) || el === modalData) continue;
+            const html = el.innerHTML;
+            if (html.trim()) {
+                const key = norm(html);
+                if (has(key)) { targets.push({ el, en: html, key }); continue; }
+            }
+            collect(el);
+        }
+    })(document.body);
+
+    const ariaEls = Array.from(document.querySelectorAll('[aria-label]'))
+        .map(el => ({ el, en: el.getAttribute('aria-label') }));
+
+    // ---- appliers ----
+    function applyTheme() {
+        root.setAttribute('data-theme', state.theme);
+        themeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === state.theme)));
+    }
+
+    function applyFs() {
+        root.setAttribute('data-fs', state.fs);
+        fsValue.textContent = FS_LABELS[state.fs];
+        fsDown.disabled = state.fs <= 0;
+        fsUp.disabled = state.fs >= MAX_FS;
+    }
+
+    function applyDys() {
+        if (state.dys) root.setAttribute('data-dys', '1'); else root.removeAttribute('data-dys');
+        dysBtn.setAttribute('aria-checked', String(state.dys));
+    }
+
+    function applyLang() {
+        const pt = state.lang === 'pt';
+        targets.forEach(t => { t.el.innerHTML = pt ? dict[t.key] : t.en; });
+        ariaEls.forEach(a => a.el.setAttribute('aria-label', (pt && has(a.en)) ? dict[a.en] : a.en));
+        root.lang = pt ? 'pt-BR' : 'en';
+        document.title = (pt && I.titlePt) ? I.titlePt : titleEn;
+        SITE.lang = state.lang;
+        langBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.langSet === state.lang)));
+        if (window.refreshModal) window.refreshModal();
+    }
+
+    // ---- events ----
+    themeBtns.forEach(b => b.addEventListener('click', () => {
+        state.theme = b.dataset.themeSet; applyTheme(); save();
+    }));
+    langBtns.forEach(b => b.addEventListener('click', () => {
+        state.lang = b.dataset.langSet; applyLang(); save();
+    }));
+    fsDown.addEventListener('click', () => { if (state.fs > 0) { state.fs--; applyFs(); save(); } });
+    fsUp.addEventListener('click', () => { if (state.fs < MAX_FS) { state.fs++; applyFs(); save(); } });
+    dysBtn.addEventListener('click', () => { state.dys = !state.dys; applyDys(); save(); });
+    resetBtn.addEventListener('click', () => {
+        state.theme = 'dark'; state.fs = 1; state.dys = false;
+        applyTheme(); applyFs(); applyDys(); save();
+    });
+
+    function setOpen(open) {
+        panel.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+    }
+    toggle.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
+    document.addEventListener('click', e => {
+        if (panel.classList.contains('open') && !wrap.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && panel.classList.contains('open')) {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+
+    // ---- init ----
+    applyTheme();
+    applyFs();
+    applyDys();
+    applyLang();
 })();
