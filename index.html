@@ -4,10 +4,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        /* Apply saved accessibility settings before first paint */
+        (function () {
+            var d = document.documentElement, s = {};
+            try { s = JSON.parse(localStorage.getItem('portfolio-a11y') || '{}'); } catch (e) {}
+            d.setAttribute('data-theme', s.theme === 'light' ? 'light' : 'dark');
+            var fs = parseInt(s.fs, 10);
+            d.setAttribute('data-fs', (fs >= 0 && fs <= 4) ? fs : 1);
+            if (s.dys === true) d.setAttribute('data-dys', '1');
+            d.lang = s.lang === 'pt' ? 'pt-BR' : 'en';
+        })();
+    </script>
     <title>Alex Silva Santos — Software Engineer</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -70,7 +82,7 @@
             </h1>
 
             <p class="hero-sub reveal-up" style="animation-delay:0.2s">
-                Alex Silva Santos — front-end and back-end developer with a solid foundation in Python, Django, Flask, and systems engineering. Real projects deployed in production.
+                Alex Silva Santos — front-end and back-end developer with a solid foundation in Python, Django, Flask, and systems engineering. I care about software quality, from requirements to delivery, and I work as an AI trainer, evaluating and improving how language models reason. Real projects deployed in production.
             </p>
 
             <div class="hero-actions reveal-up" style="animation-delay:0.3s">
@@ -121,12 +133,12 @@
 
             <div class="sobre-text-col reveal-right">
                 <div class="section-label">// about me</div>
-                <h2 class="section-title">Developer focused on<br><em>software engineering</em></h2>
+                <h2 class="section-title">Developer focused on<br><em>software engineering &amp; quality</em></h2>
                 <p class="sobre-p">
-                    I am 20 years old and live in Itaquaquecetuba – SP. I build functional systems focused on solving real problems — from school portals to corporate systems deployed in city halls.
+                    I am 20 years old and live in Itaquaquecetuba – SP. I build functional systems focused on solving real problems — from school portals to corporate systems deployed in city halls. For me, quality is part of the process: understanding the requirements, modeling the flow, and delivering something people can rely on every day.
                 </p>
                 <p class="sobre-p">
-                    My background in IT Management at FATEC is complemented by technical certifications in Front-End, Python, and Networking (CCNA), giving me a vision of both product and infrastructure.
+                    My background in IT Management at FATEC is complemented by technical certifications in Front-End, Python, and Networking (CCNA), giving me a vision of both product and infrastructure. I also work as an AI trainer, creating and evaluating complex programming, math, and logic scenarios to improve how language models reason — which sharpens my eye for detail, edge cases, and correctness in my own code.
                 </p>
 
                 <div class="tags-row">
@@ -257,7 +269,7 @@
                     <div class="tl-content">
                         <div class="tl-top">
                             <h3>IT Management</h3>
-                            <span class="tl-date">Expected Completion: Dec 2026</span>
+                            <span class="tl-date">Dec 2026</span>
                         </div>
                         <p class="tl-inst">FATEC</p>
                         <p class="tl-desc">IT training with a focus on systems management, business processes, and applied software engineering.</p>
@@ -657,6 +669,54 @@
         </div>
     </footer>
 
+    <!-- Accessibility panel -->
+    <div class="a11y" id="a11y">
+        <button type="button" class="a11y-toggle" id="a11yToggle" aria-label="Accessibility options" aria-expanded="false" aria-controls="a11yPanel">
+            <i class="fas fa-universal-access" aria-hidden="true"></i>
+        </button>
+
+        <div class="a11y-panel" id="a11yPanel" role="dialog" aria-labelledby="a11yTitle">
+            <div class="a11y-head">
+                <h2 id="a11yTitle">Accessibility</h2>
+                <button type="button" class="a11y-reset" id="a11yReset">Reset display</button>
+            </div>
+
+            <div class="a11y-group" role="group" aria-labelledby="a11yLblTheme">
+                <span class="a11y-label" id="a11yLblTheme">Theme</span>
+                <div class="a11y-seg">
+                    <button type="button" data-theme-set="dark" aria-pressed="true"><i class="fas fa-moon" aria-hidden="true"></i><span>Dark</span></button>
+                    <button type="button" data-theme-set="light" aria-pressed="false"><i class="fas fa-sun" aria-hidden="true"></i><span>Light</span></button>
+                </div>
+            </div>
+
+            <div class="a11y-group" role="group" aria-labelledby="a11yLblSize">
+                <span class="a11y-label" id="a11yLblSize">Text size</span>
+                <div class="a11y-size">
+                    <button type="button" id="fsDown" aria-label="Decrease text size">A−</button>
+                    <span id="fsValue" aria-live="polite">100%</span>
+                    <button type="button" id="fsUp" aria-label="Increase text size">A+</button>
+                </div>
+            </div>
+
+            <div class="a11y-group">
+                <button type="button" class="a11y-switch" id="dysToggle" role="switch" aria-checked="false" aria-describedby="dysHint">
+                    <span>Dyslexia-friendly mode</span>
+                    <span class="a11y-knob" aria-hidden="true"></span>
+                </button>
+                <p class="a11y-hint" id="dysHint">Dyslexia-friendly font, wider spacing, no italics, and no animated background.</p>
+            </div>
+
+            <div class="a11y-group" role="group" aria-labelledby="a11yLblLang">
+                <span class="a11y-label" id="a11yLblLang">Language</span>
+                <div class="a11y-seg">
+                    <button type="button" data-lang-set="en" lang="en" aria-pressed="true"><span>English</span></button>
+                    <button type="button" data-lang-set="pt" lang="pt-BR" aria-pressed="false"><span>Português</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="i18n.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
