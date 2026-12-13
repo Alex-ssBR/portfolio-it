@@ -517,6 +517,17 @@ const projectData = [
     const SKIP = new Set(['SCRIPT', 'STYLE', 'SVG', 'CANVAS', 'NOSCRIPT', 'TITLE']);
     const modalData = document.getElementById('modal-data');
     const has = k => Object.prototype.hasOwnProperty.call(dict, k);
+    // Fallback for dates that are not in the dictionary (e.g. "Dec 2026", "Sep/2025 — Present")
+    const MONTHS = { Jan: 'Jan', Feb: 'Fev', Mar: 'Mar', Apr: 'Abr', May: 'Mai', Jun: 'Jun', Jul: 'Jul', Aug: 'Ago', Sep: 'Set', Oct: 'Out', Nov: 'Nov', Dec: 'Dez' };
+    const MONTH_RE = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g;
+    const DATE_RE = /^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:[\/ ]\d{4})?|\d{4}|Present|Current|—|-|\s)+$/;
+    function autoDate(key) {
+        MONTH_RE.lastIndex = 0;
+        if (!DATE_RE.test(key) || !MONTH_RE.test(key)) return null;
+        MONTH_RE.lastIndex = 0;
+        return key.replace(MONTH_RE, m => MONTHS[m]).replace(/\b(Present|Current)\b/g, 'Atual');
+    }
+
     const targets = [];
 
     (function collect(parent) {
@@ -525,7 +536,8 @@ const projectData = [
             const html = el.innerHTML;
             if (html.trim()) {
                 const key = norm(html);
-                if (has(key)) { targets.push({ el, en: html, key }); continue; }
+                const pt = has(key) ? dict[key] : autoDate(key);
+                if (pt !== null) { targets.push({ el, en: html, pt }); continue; }
             }
             collect(el);
         }
@@ -554,7 +566,7 @@ const projectData = [
 
     function applyLang() {
         const pt = state.lang === 'pt';
-        targets.forEach(t => { t.el.innerHTML = pt ? dict[t.key] : t.en; });
+        targets.forEach(t => { t.el.innerHTML = pt ? t.pt : t.en; });
         ariaEls.forEach(a => a.el.setAttribute('aria-label', (pt && has(a.en)) ? dict[a.en] : a.en));
         root.lang = pt ? 'pt-BR' : 'en';
         document.title = (pt && I.titlePt) ? I.titlePt : titleEn;
