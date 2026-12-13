@@ -996,7 +996,6 @@ section {
     padding: 20px 24px;
     text-decoration: none;
     transition: border-color var(--transition), transform var(--transition), background var(--transition);
-    group: true;
 }
 .contato-card:hover {
     border-color: var(--primary);
@@ -1323,4 +1322,46 @@ html[data-dys="1"] .cursor-blink { animation: none; }
 }
 @media (max-width: 480px) {
     .a11y { right: 14px; bottom: 14px; }
+}
+
+/* =====================================================================
+   MOBILE FIXES
+   ===================================================================== */
+/* Elements waiting to be revealed were pushed 40px sideways (translateX),
+   which made the page wider than the phone screen and forced browsers to
+   zoom out. On small screens they now slide up instead, and sections clip
+   anything that still tries to poke out horizontally. */
+section, footer { overflow-x: clip; }
+@media (max-width: 960px) {
+    .reveal-left, .reveal-right { transform: translateY(40px); }
+}
+
+/* Contact cards: ".contato-card > div { flex: 1 }" was also stretching the icon box */
+.contato-card > .contato-icon { flex: 0 0 44px; width: 44px; }
+.contato-card > div:not(.contato-icon) { min-width: 0; }
+.contato-value { overflow-wrap: anywhere; }
+
+/* Phones: ".container" padding reset (<=480px) removed the hero's top spacing, so
+   the badge sat under the fixed header. Restore it, tidy the stats, drop the scroll hint. */
+@media (max-width: 768px) {
+    #hero .hero-inner { padding-top: 110px; padding-bottom: 72px; }
+    .hero-scroll { display: none; }
+    .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+        gap: 20px 16px;
+        align-items: start;
+    }
+    .stat-divider { display: none; }
+    .stat-label { overflow-wrap: anywhere; }
+}
+
+/* Touch screens have no hover, so always show the "See details" hint on project cards */
+@media (hover: none) {
+    .proj-overlay { opacity: 1; }
+}
+
+@media (max-width: 480px) {
+    .a11y-toggle { width: 46px; height: 46px; font-size: 1.3rem; }
+    .a11y-panel { bottom: 58px; }
 }
